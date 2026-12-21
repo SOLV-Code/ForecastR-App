@@ -948,9 +948,17 @@ tabPanel("Data Treatment Settings", value= "data.treatment.settings",
 
 
 	tabPanel("Model Selection", DT::dataTableOutput("table.bestmodels"),
-								downloadButton("download.bestmodels.table","Download")
+								downloadButton("download.bestmodels.table","Download"),
+								
+								fluidRow(column(12,tags$hr(style = "border-top: 1px solid #000000;"))),
+								
+								fluidRow(column(6,
+								    a("Help Pages: Description of Alternative Ranks", href="https://github.com/SalmonForecastR/ForecastR-Releases/wiki/9-Model-Ranking#step-2-review-alternative-ranking-approaches", target="_blank")
+								))
 							),
-				 # tabPanel("x Pt FC w/ Best Models",  DT::dataTableOutput("table.bestmodel.fc")) ,
+				
+
+	 # tabPanel("x Pt FC w/ Best Models",  DT::dataTableOutput("table.bestmodel.fc")) ,
 				  #tabPanel("x Bootstrap",  DT::dataTableOutput("table.bestmodel.fc.boot"))
 	
 				tabPanel("FC Plot - By Age",
