@@ -195,10 +195,9 @@ tabPanel("Data Treatment Settings", value= "data.treatment.settings",
                                       "bottom", trigger = "click")),        
                                 )),
                                 
-         checkboxInput("cov_rescale", label="Rescale Covariates?", value = TRUE )
-      
+         checkboxInput("cov_rescale", label="Rescale Covariates?", value = TRUE ),
+         
 
-                        
         #fluidRow(column(12, div(style="display: inline-block;",
         #      
         #div(style="display:inline-block;width:30%;text-align: left;",
@@ -217,27 +216,48 @@ tabPanel("Data Treatment Settings", value= "data.treatment.settings",
 
              
 	pageWithSidebar(
-	headerPanel("Explore Models"),
-
+	# not working to remove whitespace on top (working on subheaders below)
+	 #titlePanel(div(style="display: inline-block; padding: 0px 0px; margin-top:-4em", tags$h1("Explore Models"))),
+  titlePanel("Explore Models"),
+	  
 	sidebarPanel(width = 3,
+	   
+	 tags$style(".popover{
+            max-width: 100%;
+          }"),
+	             
 	  add_busy_spinner(spin = "fading-circle", position = "full-page"),
 	  
-	  fluidRow(div(style="display: inline-block;", tags$h3("Model Options")),
-	                  div(style="display: inline-block;",
-	                      bsButton(inputId = "precheck_model_selection_help", label="?",  size = "extra-small",
-	                               style = "primary", type= "action"),
-	                      bsPopover("precheck_model_selection_help", title = "Model Types", content = 
-	                                  paste("START (Run Year): data subsettig, any records before start year will be exluded. MODEL TYPE: Select a type of forecasting model.",
-	                                  "Available models are determined based on the input data.",
-	                                  "Model-specific settings will show up below.",
-	                                  "For an overview of model types and their data requirements, refer to the",
-	                                  a("Model Types Wiki Page",
-	                                    href = "https://github.com/SalmonForecastR/ForecastR-Releases/wiki/5-Forecast-Models#model-types", target="_blank"),"."),
-	                                "bottom", trigger = "click"))
+	  fluidRow(div(style="display: inline-block; padding: 0px 0px; margin-top:-2em", tags$h3("Model Options")),
+	                  #div(style="display: inline-block;",
+	                 #     bsButton(inputId = "precheck_model_selection_help", label="?",  size = "extra-small",
+	                 #             style = "primary", type= "action"),
+	                 #     bsPopover("precheck_model_selection_help", title = "Model Types", content = 
+	                 #                 paste("START (Run Year): data subsetting, any records before start year will be exluded. MODEL TYPE: Select a type of forecasting model.",
+	                 #                 "Available models are determined based on the input data.",
+	                 #                 "Model-specific settings will show up below.",
+	                  #                "For an overview of model types and their data requirements, refer to the",
+	                   #               a("Model Types Wiki Page",
+	                   #                 href = "https://github.com/SalmonForecastR/ForecastR-Releases/wiki/5-Forecast-Models#model-types", target="_blank"),"."),
+	                   #             "bottom", trigger = "click"))
 	  ),
 	  #numericInput("fc.yr", "FC Year", value=2018),  # comes from data file for now
+	  
+	  fluidRow(div(style="display: inline-block; padding: 0px 0px; margin-top:-2em", tags$h5("Start (Run Years)")),
+	           div(style="display: inline-block;",
+	               bsButton(inputId = "startrunyear_help", label="?",  size = "extra-small",
+	                        style = "primary", type= "action"),
+	               bsPopover("startrunyear_help", title = "START (RUN YEARS)", content = 
+	                           paste("Used for data subsetting, any records before start year will be exluded.",
+	                                 "Subsetting is based on the run year (a.k.a. return year), not the brood year!"),
+	                         "bottom", trigger = "click")) ),
+	  
 	  # slider below is for now changed to only give start year, then add the end year as 1-fc.yr on the server side
-	  sliderInput("yr.range.precheck", "Start (Run Years)",sep="",min = 1960, max = 2020, value = 1975,animate=TRUE),
+	  fluidRow(column(12,	sliderInput("yr.range.precheck", label=NULL,sep="",min = 1960, max = 2020, value = 1975,animate=TRUE))
+	  )	  ,
+	  
+	  
+	  
 	  #tags$hr(style = "border-top: 1px solid #000000;"),	  
 		uiOutput("model_menu_precheck"),  # MODEL SELECTION HAPPENS HERE
 		conditionalPanel(condition = "input['model_use_precheck'] == 'ReturnRate'",
@@ -367,23 +387,53 @@ tabPanel("Data Treatment Settings", value= "data.treatment.settings",
 		                 #div(style="display:inline-block;width:80%;text-align: center;",uiOutput("complex.precheck.menu2"))
 		                 
 		),
-		tags$hr(style = "border-top: 1px solid #000000;"),
-		fluidRow(div(style="display: inline-block;", tags$h3("Forecast Intervals")),
+
+				tags$hr(style = "border-top: 1px solid #000000;"),
+
+				fluidRow(div(style="display: inline-block; padding: 0px 0px; margin-top:-4em", tags$h3("Forecast Intervals"))),
+		        # div(style="display: inline-block;",
+		        #     bsButton(inputId = "precheck_interval_help", label="?",  size = "extra-small",
+		        #              style = "primary", type= "action"),
+		        #     bsPopover("precheck_interval_help", title = "Forecast Intervals", content = 
+		        #                 paste("Three types of forecastinterval are currently available. RETROSPECTIVE uses the distribution or errors from a retrospective test",
+		        #                 "with a specified mimimum number of observations (i.e. need at least x obs for the first year of the retrospective).",
+		        #                 "Note that the retrospective interval may be inappropriate for short time series (few values to generate interval) and will cause an error if selected value",
+		         #                "exceeds (years - 1) for the oldest age class",
+		        #                 "PREDICTION uses the standard deviation of residuals from the model fit.",
+		        #                 "BOOTSTRAP resamples the data and restimates the forecast for each of n resampled data set"),
+		        #               "bottom", trigger = "click"))
+		#),
+		
+		
+		#fluidRow(column(1),
+		#         column(5,selectizeInput("interval.type.precheck", "Interval Type", choices = c("Retrospective","Prediction","Bootstrap"), selected="Retrospective")),
+		#         ),
+		
+		
+		fluidRow(div(style="display: inline-block; padding: 0px 0px; margin-top:-2em", tags$h5("Interval Type")),
 		         div(style="display: inline-block;",
-		             bsButton(inputId = "precheck_interval_help", label="?",  size = "extra-small",
+		             bsButton(inputId = "precheck_intervaltype_help", label="?",  size = "extra-small",
 		                      style = "primary", type= "action"),
-		             bsPopover("precheck_interval_help", title = "Forecast Intervals", content = 
-		                         paste("Three types of interval are currently available. RETROSPECTIVE uses the distribution or errors from a retrospective test",
-		                         "with a specified mimimum number of observations (i.e. need at least x obs for the first year of the retrospective).",
-		                         "Note that the retrospective interval may be inappropriate for short time series (few values to generate interval) and will cause an error if selected value",
-		                         "exceeds (years - 1) for the oldest age class",
-		                         "PREDICTION uses the standard deviation of residuals from the model fit.",
-		                         "BOOTSTRAP resamples the data and restimates the forecast for each of n resampled data set"),
-		                       "bottom", trigger = "click"))
-		),
-		fluidRow(column(1),
-		         column(5,selectizeInput("interval.type.precheck", "Interval Type", choices = c("Retrospective","Prediction","Bootstrap"), selected="Retrospective")),
-		         ),
+		             bsPopover("precheck_intervaltype_help", title = "INTERVAL TYPE", content = 
+		                         paste("Three types of forecast interval are currently available.",
+		                               "For more information about each method, see the ",
+		                               a("Forecast Intervals Wiki Page",
+		                                 href = "https://github.com/SalmonForecastR/ForecastR-Releases/wiki/7-Forecast-Intervals", target="_blank"),".",
+		                              "Briefly: RETROSPECTIVE uses the distribution or errors from a retrospective test",
+		                               "with a specified mimimum number of observations (i.e. need at least x obs for the first year of the retrospective).",
+		                               "Note that the retrospective interval may be inappropriate for short time series (few values to generate interval) and will cause an error if selected value",
+		                               "exceeds (years - 1) for the oldest age class",
+		                               "PREDICTION uses the standard deviation of residuals from the model fit.",
+		                               "BOOTSTRAP resamples the data and restimates the forecast for each of n resampled data set.",
+		                               "For time series models, including naive models, there are two bootstrap options (meboot, stlboot).",
+		                               "For all regression-based models, a paired observation bootstrap is used."
+		                               ),
+		                       "bottom", trigger = "click")) ),
+		
+		fluidRow(column(6,	selectizeInput("interval.type.precheck",label=NULL , choices = c("Retrospective","Prediction","Bootstrap"), selected="Retrospective"))
+		)	  ,
+		
+
 		conditionalPanel(condition = "input['interval.type.precheck'] == 'Retrospective'",
 		                 fluidRow(column(1),
 		                          column(10,sliderInput("min.retroyrs.explore", "Min Yrs for Retro", sep="",min = 10, max = 35, value = 15,animate=FALSE))
@@ -481,19 +531,219 @@ tabPanel("Data Treatment Settings", value= "data.treatment.settings",
 		#actionButton("resetmodel.compare", "x Reset Models"),
 		add_busy_spinner(spin = "fading-circle"),
 		tags$p("Note: Running a new batch of models takes a little time"),
-				selectizeInput("compare.ageclass", "Age Class (Some Tabs)", choices = ages.menu.list.multi, selected=ages.menu.list[1]),
-		selectizeInput("retrotype.compare", "Performance Measure Type", choices = retro.types, selected=retro.types[1]),
-		selectizeInput("interval.type.compare", "Interval Type", choices = c("Retrospective","Prediction","Bootstrap"), selected="Retrospective"),
-		numericInput("boot.n.compare", "Interval Sample",  value = 100 , min = 10, max = 1000, step = 10,   width = "50%"),
-		selectizeInput("boot.type.compare", "Bootstrap Type", choices = c("meboot","stlboot"), selected="meboot"),
-		#numericInput("fc.yr", "FC Year", value=2018),  # comes from data file for now
+	
+		
+		
+
+		fluidRow(div(style="display: inline-block; padding: 0px 0px; margin-top:-2em", tags$h5("Age Class")),
+		         div(style="display: inline-block;",
+		             bsButton(inputId = "compare_ageclass_help", label="?",  size = "extra-small",
+		                      style = "primary", type= "action"),
+		             bsPopover("compare_ageclass_help", title = "AGE CLASS FOR DISPLAY", content = 
+		                         paste("Some panels show plots or tables by Age.",
+		                               "Select either TOTAL or one age class."
+		                         ),
+		                       "bottom", trigger = "click")) ),
+		fluidRow(column(6,uiOutput("ages.menu.compare"))  )  ,
+		
+		tags$hr(style = "border-top: 1px solid #000000;"),
+		fluidRow(div(style="display: inline-block; padding: 0px 0px; margin-top:-2em", tags$h3("Time Window")) ),
+		
+
+		fluidRow(div(style="display: inline-block; padding: 0px 0px; margin-top:-2em", tags$h5("Start (Run Years)")),
+		         div(style="display: inline-block;",
+		             bsButton(inputId = "startrunyear_help_compare", label="?",  size = "extra-small",
+		                      style = "primary", type= "action"),
+		             bsPopover("startrunyear_help_compare", title = "START (RUN YEARS)", content = 
+		                         paste("Used for data subsetting, any records before start year will be exluded.",
+		                               "Subsetting is based on the run year (a.k.a. return year), not the brood year!"),
+		                       "bottom", trigger = "click")) ),
+		
 		# slider below is for now changed to only give start year, then add the end year as 1-fc.yr on the server side
-		sliderInput("yr.range.compare", "Start (Run Years)", sep="",min = 1960, max = 2020, value = 1975,animate=FALSE),
-		sliderInput("min.retroyrs.compare", "Min Yrs for Retro", sep="",min = 10, max = 35, value = 15,animate=FALSE),
-		checkboxGroupInput("compare.pm", label="Perf. Measures for Model Ranking",
-				choices=c("MRE","MAE","MPE","MAPE","MASE","RMSE")   ,
-					selected = c("MRE","MAE","MPE","MAPE","MASE","RMSE") , inline = TRUE),
-		checkboxInput("rel.bol","Use Scaled Ranking",value=FALSE)
+		fluidRow(column(12,	
+		                sliderInput("yr.range.compare", label=NULL, sep="",min = 1960, max = 2020, value = 1975,animate=FALSE))
+		)	  ,
+		
+		
+		fluidRow(div(style="display: inline-block; padding: 0px 0px; margin-top:-2em", tags$h5("Min Yrs for Retro")),
+		         div(style="display: inline-block;",
+		             bsButton(inputId = "minretroyears_help_compare", label="?",  size = "extra-small",
+		                      style = "primary", type= "action"),
+		             bsPopover("minretroyears_help_compare", title = "MINIMUM NUMBER OF YEARS FOR RETROSPECTIVE", content = 
+		                         paste( "Default for model ranking is based on the distribution or errors from a retrospective test",
+		                               "with a specified mimimum number of observations (i.e. need at least x obs for the first year of the retrospective).",
+		                               "Note that the retrospective test may be inappropriate for short time series (few values to generate performance measures) and will cause an error if selected value",
+		                               "exceeds (years - 1) for the oldest age class.",
+		                               "Change settings for model ranking at the bottom."
+		                               
+		                               ),
+		 		                       "bottom", trigger = "click")) ),
+			fluidRow(column(12,	
+		                sliderInput("min.retroyrs.compare", label=NULL, sep="",min = 10, max = 35, value = 15,animate=FALSE))
+		)	  ,		
+		
+		
+		
+		
+		
+		
+		tags$hr(style = "border-top: 1px solid #000000;"),
+		
+		fluidRow(div(style="display: inline-block; padding: 0px 0px; margin-top:-2em", tags$h3("Forecast Intervals")) ),
+		
+		fluidRow(div(style="display: inline-block; padding: 0px 0px; margin-top:-2em", tags$h5("Interval Type")),
+		         div(style="display: inline-block;",
+		             bsButton(inputId = "compare_intervaltype_help", label="?",  size = "extra-small",
+		                      style = "primary", type= "action"),
+		             bsPopover("compare_intervaltype_help", title = "INTERVAL TYPE", content = 
+		                         paste("Three types of forecast interval are currently available.",
+		                               "For more information about each method, see the ",
+		                               a("Forecast Intervals Wiki Page",
+		                                 href = "https://github.com/SalmonForecastR/ForecastR-Releases/wiki/7-Forecast-Intervals", target="_blank"),".",
+		                               "Briefly: RETROSPECTIVE uses the distribution or errors from a retrospective test",
+		                               "with a specified mimimum number of observations (i.e. need at least x obs for the first year of the retrospective).",
+		                               "Note that the retrospective interval may be inappropriate for short time series (few values to generate interval) and will cause an error if selected value",
+		                               "exceeds (years - 1) for the oldest age class",
+		                               "PREDICTION uses the standard deviation of residuals from the model fit.",
+		                               "BOOTSTRAP resamples the data and restimates the forecast for each of n resampled data set.",
+		                               "For time series models, including naive models, there are two bootstrap options (meboot, stlboot).",
+		                               "For all regression-based models, a paired observation bootstrap is used."
+		                         ),
+		                       "bottom", trigger = "click")) ),
+		fluidRow(column(6,	selectizeInput("interval.type.compare", label=NULL, 
+		                                  choices = c("Retrospective","Prediction","Bootstrap"), selected="Retrospective"))
+		)	  ,
+		
+		
+		conditionalPanel(condition = "input['interval.type.compare'] == 'Bootstrap'",
+		                 fluidRow(
+		                          #column(4,numericInput("boot.n.compare", "Sample",  value = 100 , min = 10, max = 1000, step = 10,   width = "100%")),
+		                   
+		                   column(5,
+		                          
+		                          div(style="display: inline-block; padding: 0px 0px; margin-top:-2em", tags$h5("Sample")),
+		                          div(style="display: inline-block;",
+		                              bsButton(inputId = "compare_bootsample_help", label="?",  size = "extra-small",
+		                                       style = "primary", type= "action"),
+		                              bsPopover("compare_bootsample_help", title = "BOOTSTRAP SAMPLE SIZE", content = 
+		                                          paste("Number of bootstrap samples to generate.",
+		                                                "For details see the ",
+		                                                a("Forecast Intervals Wiki Page",
+		                                                  href = "https://github.com/SalmonForecastR/ForecastR-Releases/wiki/7-Forecast-Intervals", target="_blank"),"."
+		                                          ),
+		                                        "bottom", trigger = "click")) ,
+		                          numericInput("boot.n.compare", label = NULL,  value = 100 , min = 10, max = 1000, step = 10,   width = "100%")
+		                          
+		                          ),
+		                   
+		                          column(7,
+		                                 
+		                                 div(style="display: inline-block; padding: 0px 0px; margin-top:-2em", tags$h5("Type")),
+		                                 div(style="display: inline-block;",
+		                                     bsButton(inputId = "compare_bootstype_help", label="?",  size = "extra-small",
+		                                              style = "primary", type= "action"),
+		                                     bsPopover("compare_bootstype_help", title = "BOOTSTRAP TYPE FOR TIME SERIES MODELS", content = 
+		                                                 paste("Use either Maximum Entropy bootstrap (meboot) or Seasonal Trend LOESS bootstrap (stlboot) for time series.",
+		                                                 "For all regression-based models paired observation bootstrap is used.",
+		                                                       "For details see the ",
+		                                                       a("Forecast Intervals Wiki Page",
+		                                                         href = "https://github.com/SalmonForecastR/ForecastR-Releases/wiki/7-Forecast-Intervals", target="_blank"),"."
+		                                                 ),
+		                                               "bottom", trigger = "click")) ,
+		                                 
+		                                 selectizeInput("boot.type.compare", label=NULL, choices = c("meboot","stlboot"), selected="meboot")
+		                                 )
+		                 )),	
+		
+		conditionalPanel(condition = "input['interval.type.compare'] == 'Retrospective'",
+	                 fluidRow(column(10,fluidRow(div(style="display: inline-block; color: red", 
+	                 tags$p("NOTE: Retrospective intervals use the  time window and results from the retrospective performance test. Set min years below."
+	                        )) 
+		                 )) ) ),	
+
+		conditionalPanel(condition = "input['interval.type.compare'] == 'Prediction' & input['model_use_precheck'] == 'NoAgeCovar'",  
+		                 fluidRow(column(10,div(style="display: inline-block; color: red", tags$p("NOTE: Prediction intervals for NoAge Covar Models are unrealistically narrow at the moment. 
+		                                                                      Calculations and code implementation are under review. For now, use one of the other intervals for this model."
+		                                                                                          )) )) ),
+		
+		
+		
+		
+		
+		
+
+		
+		tags$hr(style = "border-top: 1px solid #000000;"),
+		fluidRow(div(style="display: inline-block; padding: 0px 0px; margin-top:-2em", tags$h3("Model Ranking")) ),
+		
+    
+		#retro.types <- list("Retrospective" = c("Balanced" = "retro.pm.bal", "Constant Years" = "retro.pm.all.constantyrs",
+		#                                        "Variable Years" = "retro.pm.all.varyrs"),
+		#                    "Model Residuals" =c("Fitted" = "fitted.pm.last"))
+		
+		
+		
+		fluidRow(div(style="display: inline-block; padding: 0px 0px; margin-top:-2em", tags$h5("Evaluation Type")),
+		         div(style="display: inline-block;",
+		                     bsButton(inputId = "evaltype_help", label="?",  size = "extra-small",
+		                      style = "primary", type= "action"),
+		             bsPopover("evaltype_help", title = "EVALUATION TYPE", content = 
+		                         paste("Model ranking can be either based on a retrospective evaluation or the residuals from fitted models (i.e., using all data).",
+		                               "Retrospective evaluation of age-structured forecasts requires a choice regarding the time window used for each age.",
+		                               "Available options are: BALANCED - using the same retrospective years for all ages (i.e., Use all the retrospective years that have the min.yrs data for the oldest age);",
+		                               "CONSTANT - Use all the retrospective years that have the min.yrs data for the youngest age; or",
+		                               "VARIABLE - vary the number of retrospective years used (i.e more for younger ages), but keep the number of years used to fit the model the same.",
+		                               "For more information about these alternative model comparison approaches, see the ",
+		                               a("Performance Evaluation Wiki Page",
+		                                 href = "https://github.com/SalmonForecastR/ForecastR-Releases/wiki/8-Performance-Evaluation", target="_blank"),"."
+		                         ),
+		                       "bottom", trigger = "click")) ),
+		fluidRow(column(6,	selectizeInput("retrotype.compare", label=NULL, choices = retro.types, selected=retro.types[1])) 
+		)	  ,		
+		
+		
+		
+		fluidRow(div(style="display: inline-block; padding: 0px 0px; margin-top:-2em", tags$h5("Performance Measures")),
+		         div(style="display: inline-block;",
+		             bsButton(inputId = "pm_help", label="?",  size = "extra-small",
+		                      style = "primary", type= "action"),
+		             bsPopover("pm_help", title = "PERFORMANCE MEASURES", content = 
+		                         paste("Available performance measures include mean raw error (MRE), mean absolute error (MAE),",
+		                               "mean percent error (MPE), mean absolute percent error (MAPE), mean absolute scaled error (MASE),",
+		                               "and root mean square error (RMSE). Each has different properties and they can be used individually or in any combination.",
+		                               "Default setting is to rank across all available performance measures.",
+		                               "For more information about the performance measures, see the summary table on the",
+		                               a("Performance Evaluation Wiki Page",
+		                                 href = "https://github.com/SalmonForecastR/ForecastR-Releases/wiki/8-Performance-Evaluation#performance-measures", target="_blank"),"."
+		                         ),
+		                       "bottom", trigger = "click")) ),
+		fluidRow(div(style="display: inline-block; padding: 0px 0px; margin-top:0em", 
+		             column(12,	checkboxGroupInput("compare.pm", label=NULL,
+		                                           choices=c("MRE","MAE","MPE","MAPE","MASE","RMSE")   ,
+		                                           selected = c("MRE","MAE","MPE","MAPE","MASE","RMSE") , inline = TRUE)) )
+		)	  ,
+		
+		
+
+		
+		fluidRow(div(style="display: inline-block; padding: 0px 0px; margin-top:-2em", tags$h5("Use Scaled Ranking?")),
+		         div(style="display: inline-block;",
+		             bsButton(inputId = "scaled_ranking_help", label="?",  size = "extra-small",
+		                      style = "primary", type= "action"),
+		             bsPopover("scaled_ranking_help", title = "SCALED RANKING", content = 
+		                         paste("Scaled ranking is an alternative method to ordinal ranking that preserves the relative performance of models as represented in each performance measures.",
+		                               "For more information about model ranking details, see the ",
+		                               a("Model Ranking Wiki Page",
+		                                 href = "https://github.com/SalmonForecastR/ForecastR-Releases/wiki/9-Model-Ranking", target="_blank"),"."
+		                         ),
+		                       "bottom", trigger = "click")) ),
+		fluidRow(div(style="display: inline-block; padding: 0px 0px; margin-top:-1em", column(6,	checkboxInput("rel.bol","Yes",value=FALSE)) )
+		)	  ,
+		
+		
+		
+		
+		
 		#downloadButton("downloadComparisonTxt", "x Download text file"),
 		#downloadButton("downloadComparisonCsv", "x Download csv files"),
 		#downloadButton("downloadComparisonRep", "x Download pdf report"),
@@ -698,9 +948,17 @@ tabPanel("Data Treatment Settings", value= "data.treatment.settings",
 
 
 	tabPanel("Model Selection", DT::dataTableOutput("table.bestmodels"),
-								downloadButton("download.bestmodels.table","Download")
+								downloadButton("download.bestmodels.table","Download"),
+								
+								fluidRow(column(12,tags$hr(style = "border-top: 1px solid #000000;"))),
+								
+								fluidRow(column(6,
+								    a("Help Pages: Description of Alternative Ranks", href="https://github.com/SalmonForecastR/ForecastR-Releases/wiki/9-Model-Ranking#step-2-review-alternative-ranking-approaches", target="_blank")
+								))
 							),
-				 # tabPanel("x Pt FC w/ Best Models",  DT::dataTableOutput("table.bestmodel.fc")) ,
+				
+
+	 # tabPanel("x Pt FC w/ Best Models",  DT::dataTableOutput("table.bestmodel.fc")) ,
 				  #tabPanel("x Bootstrap",  DT::dataTableOutput("table.bestmodel.fc.boot"))
 	
 				tabPanel("FC Plot - By Age",
